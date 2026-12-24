@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Roblox Niche Finder</title>
+<style>
+:root{color-scheme:light;--bg:#f4f5f7;--card:#fff;--ink:#191919;--mut:#5f6368;--line:#e2e4e8;--blue:#257de0;--blue-ink:#1b64be;--track:#e6ebf1;--up:#006c10;--down:#b3262a}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111214;--card:#191919;--ink:#efefef;--mut:#a3a6ab;--line:#2e3034;--blue:#338ced;--blue-ink:#6aabf1;--track:#2b2f35;--up:#3fc653;--down:#f08080}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 64px}
+header{padding:20px 0 12px}h1{font-size:24px;line-height:1.2;margin:0;letter-spacing:-.02em}
+.sub,.mut{color:var(--mut);font-size:14px}.sub{margin-top:4px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);margin:0 -16px;padding:0 16px;border-bottom:1px solid var(--line);display:flex;gap:20px;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{all:unset;cursor:pointer;padding:13px 0 11px;font-weight:600;color:var(--mut);border-bottom:2px solid transparent;white-space:nowrap}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--blue)}
+button:focus-visible,summary:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px}
+.lead{margin:18px 0 14px}.note{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:14px 0;font-size:15px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+select,input[type=search]{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px;max-width:100%}
+input[type=search]{flex:1 1 100%;min-width:0}.ctl select{flex:1 1 40%;min-width:0}
+.list{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+details.row,.row{border-bottom:1px solid var(--line)}.list>:last-child{border-bottom:0}
+summary{list-style:none;cursor:pointer;padding:13px 14px}summary::-webkit-details-marker{display:none}
+.r{display:flex;gap:12px;align-items:center}.g{flex:1;min-width:0}.nm{font-weight:600;overflow-wrap:anywhere}.cl{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.big{font-weight:700;font-size:18px}
+.ic{width:44px;height:44px;border-radius:9px;background:var(--track);flex:none;object-fit:cover}
+.up{color:var(--up)}.down{color:var(--down)}.up,.down{font-weight:600}
+.bar{height:6px;border-radius:3px;background:var(--track);margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--blue);border-radius:0 3px 3px 0}
+.in{padding:0 14px 16px}.part{display:grid;grid-template-columns:1fr auto;gap:0 10px;margin:10px 0;font-size:15px}.part .bar{grid-column:1/3;margin-top:4px}
+.kv{display:grid;grid-template-columns:repeat(2,1fr);gap:12px 16px;margin:4px 0 12px}.kv b{display:block;font-size:17px;font-variant-numeric:tabular-nums}.kv div>span{color:var(--mut);font-size:14px}
+a{color:var(--blue-ink)}.ex{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}.ex a{overflow-wrap:anywhere}
+.tag{display:inline-block;font-size:13px;font-weight:600;border:1px solid var(--line);border-radius:6px;padding:1px 7px;margin:4px 5px 0 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.cardh{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+svg{display:block;width:100%;height:auto;touch-action:pan-y;overflow:visible}svg text{fill:var(--mut);font-size:12px}
+.tip{min-height:21px;font-size:14px;color:var(--mut);margin-top:6px;font-variant-numeric:tabular-nums}
+.more{font:inherit;font-weight:600;width:100%;min-height:48px;margin-top:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}td,th{padding:5px 0;text-align:right;border-top:1px solid var(--line)}td:first-child,th:first-child{text-align:left}
+.tbl summary{padding:10px 0 0;color:var(--blue-ink);font-size:14px}h2{font-size:18px;margin:24px 0 10px}
+.sample{background:#fbb315;color:#191919;font-weight:700;text-align:center;padding:8px 16px}
+</style>
+</head>
+<body>
+<div id="sample"></div>
+<div class="wrap">
+<header><h1>Roblox Niche Finder</h1><div class="sub" id="sub">Loading…</div></header>
+<nav role="tablist" id="nav"></nav>
+<main id="main"></main>
+</div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s),main=$("#main");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const n=v=>v==null?"–":v>=1e9?(v/1e9).toFixed(1)+"B":v>=1e6?(v/1e6).toFixed(1)+"M":v>=1e4?Math.round(v/1e3)+"K":v>=1e3?(v/1e3).toFixed(1)+"K":Math.round(v).toLocaleString("en");
+const pc=v=>v==null?"–":Math.round(v*100)+"%";
+const chg=(v,s="")=>v==null?"":`<span class="${v>=.005?"up":v<=-.005?"down":"mut"}">${v>=.005?"▲":v<=-.005?"▼":""} ${Math.abs(Math.round(v*100))}%${s}</span>`;
+const url=g=>g.p?`https://www.roblox.com/games/${encodeURIComponent(g.p)}`:"#";
+const link=g=>`<a href="${url(g)}" target="_blank" rel="noopener">${esc(g.n)}</a>`;
+const icon=g=>/^https:\/\/[\w.-]+\.rbxcdn\.com\//.test(g.i||"")?`<img class="ic" loading="lazy" alt="" src="${esc(g.i)}" onerror="this.removeAttribute('src')">`:`<div class="ic"></div>`;
+const age=d=>d==null?"–":d<60?d+" days":d<730?Math.round(d/30.4)+" months":(d/365).toFixed(1)+" years";
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const day=s=>new Date(s+"T12:00:00Z").toLocaleDateString("en",{month:"short",day:"numeric",timeZone:"UTC"});
+const ago=t=>{const m=Math.round((Date.now()-new Date(t))/6e4);return m<60?`${Math.max(m,0)} min ago`:m<2880?`${Math.round(m/60)} h ago`:`${Math.round(m/1440)} days ago`};
+let D,G={},S={tab:"niches",kind:"theme",nsort:"score",q:"",gsort:"ccu",genre:"",fresh:"",show:40};
+const TABS={niches:"Niches",breakouts:"Breakouts",forecast:"Forecast",games:"Top games",mine:"My ideas"};
+
+function opts(o,v){return Object.entries(o).map(([k,l])=>`<option value="${esc(k)}"${k===v?" selected":""}>${esc(l)}</option>`).join("")}
+function part(l,v,x){return `<div class="part"><span>${l}</span><span class="mut">${x}</span><div class="bar"><i style="width:${v}%"></i></div></div>`}
+
+function niches(){
+  const by={score:(a,b)=>b.score-a.score||b.ccu-a.ccu,ccu:(a,b)=>b.ccu-a.ccu,mom:(a,b)=>(b.mom??-9)-(a.mom??-9),med:(a,b)=>b.med-a.med}[S.nsort];
+  const L=D.niches.filter(x=>x.k===S.kind).sort(by);
+  return `<p class="lead mut">A high score means typical games there get players, no single giant owns it, and new games are breaking in.${D.momspan?"":" Growth joins the score once there are two days of data."}</p>
+  <div class="ctl"><select data-s="kind" aria-label="Niche type">${opts({theme:"Themes in titles",subgenre:"Subgenres",genre:"Genres"},S.kind)}</select>
+  <select data-s="nsort" aria-label="Sort by">${opts({score:"Best opportunity",ccu:"Most players",med:"Best typical game",mom:"Fastest growing"},S.nsort)}</select></div>
+  <div class="list">${L.map(x=>`<details class="row"><summary><div class="r"><div class="g"><div class="nm">${esc(cap(x.n))}</div>
+  <div class="mut">${x.games} games · ${n(x.ccu)} playing ${x.mom==null?"":"· "+chg(x.mom,D.momspan===7?" in 7 days":" in a day")}</div></div>
+  <div class="num"><div class="big">${x.score}</div><div class="mut">score</div></div></div><div class="bar"><i style="width:${x.score}%"></i></div></summary>
+  <div class="in">${x.games<8?`<p class="mut">Only ${x.games} games, so the score is pulled toward 50.</p>`:""}
+  ${part("Typical game",x.parts[0],n(x.med)+" playing")}${part("Room beside the leader",x.parts[1],"leader has "+pc(x.top))}
+  ${part("New games winning",x.parts[2],`${x.newn} new, ${pc(x.fresh)} of players`)}${x.parts[3]!=null?part("Growing share of players",x.parts[3],x.mom==null?"no history":chg(x.mom)):""}
+  <div style="margin-top:14px">${x.ex.filter(u=>G[u]).map(u=>`<div class="ex">${link(G[u])}<span class="num">${n(G[u].ccu)}</span></div>`).join("")}</div></div></details>`).join("")||`<div class="in" style="padding-top:14px">Nothing big enough yet.</div>`}</div>
+  <p class="mut">Bars compare each niche with others of the same type. Only games that reach Roblox's charts or your searches are counted, so failed games are invisible here.</p>`}
+
+function spark(p){
+  if(!p||p.length<3)return"";const W=300,H=44,t0=p[0][0],t1=p.at(-1)[0],mx=Math.max(...p.map(a=>a[1]),1);
+  const X=t=>2+(t-t0)/(t1-t0||1)*(W-10),Y=v=>H-3-v/mx*(H-8);
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Players over time, now ${n(p.at(-1)[1])}, highest ${n(mx)}" style="margin-top:10px"><path d="M${p.map(a=>X(a[0]).toFixed(1)+" "+Y(a[1]).toFixed(1)).join("L")}" fill="none" stroke="var(--blue)" stroke-width="2" stroke-linejoin="round"/><circle cx="${X(t1)}" cy="${Y(p.at(-1)[1])}" r="4" fill="var(--blue)" stroke="var(--card)" stroke-width="2"/></svg><div class="mut" style="display:flex;justify-content:space-between"><span>${Math.round((t1-t0)/3600)<48?Math.round((t1-t0)/3600)+" hours":Math.round((t1-t0)/86400)+" days"}</span><span>high ${n(mx)}</span></div>`}
+
+function breakouts(){
+  const r=D.rules;
+  return `<p class="lead mut">Surging: ${r.surge[0]}+ players and at least ${Math.round(r.surge[1]*100)}% above the same time yesterday, after removing the platform-wide rise or fall. New hit: ${r.new[0]}+ players within ${r.new[1]} days of creation.</p>
+  ${D.has24h?"":`<div class="note">Surges need a full day of data. Until then you only see new hits.</div>`}
+  ${D.alerts.map(a=>{const g=G[a.u];return `<div class="card"><div class="r">${icon(g)}<div class="g"><div class="nm">${link(g)}</div><div class="mut">${esc(g.g2||g.g1)}${g.age!=null?" · "+age(g.age)+" old":""}</div></div><div class="num"><div class="big">${n(g.ccu)}</div>${chg(g.d1," 24h")}</div></div>
+  <div>${a.why.map(w=>`<span class="tag">${w==="surge"?"Surging":"New hit"}</span>`).join("")}${g.ad?`<span class="tag">Running ads</span>`:""}</div>${spark(D.sparks[a.u])}</div>`}).join("")||`<div class="note">No breakouts right now.</div>`}`}
+
+const charts={};
+function fchart(f,i){
+  const W=340,H=150,L=36,R=6,T=8,B=22,h=f.hist,all=[...h,...f.path],N=all.length,mx=Math.max(...h,...f.hi)*1.05;
+  const X=k=>L+k/(N-1)*(W-L-R),Y=v=>T+(1-v/mx)*(H-T-B),P=(a,o)=>a.map((v,k)=>X(k+o).toFixed(1)+" "+Y(v).toFixed(1)).join("L"),e=h.length-1;
+  const nice=v=>{const p=10**Math.floor(Math.log10(v));return Math.floor(v/p*2)/2*p},g=nice(mx/2.05);
+  const last=new Date(f.days.at(-1)+"T12:00:00Z"),ds=[...f.days,...f.path.map((_,k)=>new Date(+last+(k+1)*864e5).toISOString().slice(0,10))];
+  charts[i]={f,ds,X,Y,all,e,W};
+  return `<svg viewBox="0 0 ${W} ${H}" data-c="${i}" role="img" aria-label="${esc(f.n)}: daily average players and 7-day forecast">
+  ${[0,g,2*g].filter(v=>v<=mx).map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${n(v)}</text>`).join("")}
+  <path d="M${P([h[e],...f.hi],e)}L${[h[e],...f.lo].map((v,k)=>X(k+e).toFixed(1)+" "+Y(v).toFixed(1)).reverse().join("L")}Z" fill="var(--blue)" opacity=".16"/>
+  <path d="M${P(h,0)}" fill="none" stroke="var(--blue)" stroke-width="2" stroke-linejoin="round"/><path d="M${P([h[e],...f.path],e)}" fill="none" stroke="var(--blue)" stroke-width="2" stroke-dasharray="4 4"/>
+  <text x="${L}" y="${H-5}">${day(ds[0])}</text><text x="${X(e)}" y="${H-5}" text-anchor="middle">${N>12&&e>4?"Latest":""}</text><text x="${W-R}" y="${H-5}" text-anchor="end">${day(ds.at(-1))}</text>
+  <g class="x" visibility="hidden"><line y1="${T}" y2="${H-B}" stroke="var(--mut)"/><circle r="4" fill="var(--blue)" stroke="var(--card)" stroke-width="2"/></g></svg>`}
+function forecast(){
+  const need=5-D.gooddays;
+  if(!D.forecasts.length)return `<div class="note"><b>${need>0?`${D.gooddays} of 5 days collected`:"Almost ready"}</b><br>Forecasts start after five full days, and get weekday patterns after fourteen. A day counts when it has snapshots from at least 8 different hours.</div>`;
+  const call={up:["▲ Likely rising","up"],down:["▼ Likely falling","down"],unclear:["No clear direction","mut"]};
+  return `<p class="lead mut">Daily average players among the ${D.rules.topn} busiest games. Dashed is the next 7 days, shaded is the likely range. A direction is only called when it is bigger than the forecast's usual miss.</p>
+  ${D.forecasts.some(f=>f.early)?`<div class="note">Under 14 days of data: weekends can still look like trends. Treat these as early hints.</div>`:""}
+  ${D.forecasts.map((f,i)=>`<div class="card"><div class="cardh"><span class="nm">${esc(cap(f.n))}</span><span class="${call[f.call][1]} num">${call[f.call][0]}</span></div>
+  <div class="mut" style="margin-bottom:8px">Next week ${f.change>=0?"+":"−"}${Math.abs(Math.round(f.change*100))}% · usually off by ${pc(f.err)}${f.method==="simple"?" · repeats recent levels":""}</div>
+  ${fchart(f,i)}<div class="tip" id="tip${i}"></div>
+  <details class="tbl"><summary>Show numbers</summary><table><tr><th>Day</th><th>Forecast</th><th>Likely range</th></tr>${f.path.map((v,k)=>`<tr><td>${day(charts[i].ds[charts[i].e+1+k])}</td><td>${n(v)}</td><td>${n(f.lo[k])} to ${n(f.hi[k])}</td></tr>`).join("")}</table></details></div>`).join("")}`}
+
+function kv(g){const x=[["Playing now",n(g.ccu)],["24h peak",n(g.peak)],["Change, 24h",chg(g.d1)||"–"],["Change, 7 days",chg(g.d7)||"–"],["Visits a day",g.vd!=null?n(g.vd):g.vl!=null?n(g.vl)+" (lifetime avg)":"–"],["Total visits",n(g.v)],["Like ratio",pc(g.like)],["Favorites per 1K visits",g.fav??"–"],["Average visit (est.)",g.sess?g.sess+" min":"–"],["Created",g.age==null?"–":age(g.age)+" ago"]];
+  return `<div class="kv">${x.map(([a,b])=>`<div><b>${b}</b><span>${a}</span></div>`).join("")}</div>`}
+function grow(g){const k=S.gsort;
+  const alt={vd:[g.vd,n(g.vd)+"/day"],like:[g.like,pc(g.like)+" liked"],sess:[g.sess,g.sess+" min"],fav:[g.fav,g.fav+" favs/1K"],d7:[g.d7,chg(g.d7," 7d")]}[k];
+  return `<details class="row"><summary><div class="r">${icon(g)}<div class="g"><div class="nm cl">${esc(g.n)}</div><div class="mut">${esc(g.g2||g.g1||g.c)}</div></div><div class="num"><div class="big">${n(g.ccu)}</div>${alt&&alt[0]!=null?`<div class="${k==="d7"?"":"mut"}">${alt[1]}</div>`:chg(g.d1)}</div></div></summary>
+  <div class="in">${kv(g)}<div class="mut">By ${esc(g.c||"unknown")}${g.ad?" · running ads":""}</div><p style="margin:10px 0 0"><a href="${url(g)}" target="_blank" rel="noopener">Open on Roblox</a></p></div></details>`}
+function glist(){
+  const q=S.q.toLowerCase(),k=S.gsort;
+  let L=D.games.filter(g=>(!q||(g.n+" "+g.c).toLowerCase().includes(q))&&(!S.genre||g.g1===S.genre)&&(!S.fresh||(g.age!=null&&g.age<=+S.fresh)));
+  if(k==="d1"||k==="d7")L=L.filter(g=>g.ccu>=100);
+  L.sort((a,b)=>(b[k]??-1e9)-(a[k]??-1e9));
+  return `<div class="list">${L.slice(0,S.show).map(grow).join("")||`<div class="in" style="padding-top:14px">No games match.</div>`}</div>${L.length>S.show?`<button class="more" id="more">Show more (${L.length-S.show} left)</button>`:""}`}
+function games(){
+  const gs={"":"All genres"};[...new Set(D.games.map(g=>g.g1).filter(Boolean))].sort().forEach(x=>gs[x]=x);
+  return `<div class="ctl" style="margin-top:16px"><input type="search" id="q" placeholder="Search games or creators" aria-label="Search games or creators" value="${esc(S.q)}">
+  <select data-s="gsort" aria-label="Sort by">${opts({ccu:"Most players",d1:"Growth, 24h",d7:"Growth, 7 days",vd:"Visits a day",sess:"Longest visits",like:"Like ratio",fav:"Favorites rate"},S.gsort)}</select>
+  <select data-s="genre" aria-label="Genre">${opts(gs,S.genre)}</select><select data-s="fresh" aria-label="Game age">${opts({"":"Any age",30:"Under 30 days",120:"Under 4 months",365:"Under a year"},S.fresh)}</select></div><div id="gl">${glist()}</div>`}
+
+function mine(){
+  return `<h2>Searches</h2><p class="mut">How crowded each search is on Roblox. Edit keywords.txt on GitHub to change these.</p>
+  ${D.searches.length?`<div class="list">${D.searches.map(s=>`<details class="row"><summary><div class="r"><div class="g"><div class="nm">${esc(s.q)}</div><div class="mut">${s.alive} of ${s.found} results have 10+ players${s.newn?` · ${s.newn} new`:""}</div></div><div class="num"><div class="big">${n(s.ccu)}</div><div class="mut">playing</div></div></div></summary><div class="in">${s.top!=null?`<p class="mut">The biggest game has ${pc(s.top)} of these players.</p>`:""}${s.games.map(u=>`<div class="ex">${link(G[u])}<span class="num">${n(G[u].ccu)}</span></div>`).join("")}</div></details>`).join("")}</div>`:`<div class="note">No searches yet.</div>`}
+  <h2>Games you follow</h2>${D.watch.length?D.watch.map(u=>{const g=G[u];return `<div class="card"><div class="r" style="margin-bottom:12px">${icon(g)}<div class="g nm">${link(g)}</div></div>${kv(g)}${spark(D.sparks[u])}</div>`}).join(""):`<div class="note">Add your game's Roblox link to watch.txt on GitHub to follow it here.</div>`}`}
+
+const V={niches,breakouts,forecast,games,mine};
+function draw(){
+  $("#nav").innerHTML=Object.entries(TABS).map(([k,l])=>`<button role="tab" data-t="${k}" aria-selected="${k===S.tab}">${l}${k==="breakouts"&&D.alerts.length?" "+D.alerts.length:""}</button>`).join("");
+  main.innerHTML=V[S.tab]()}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(b){S.tab=b.dataset.t;S.show=40;draw();scrollTo(0,Math.min(scrollY,$("header").offsetHeight+$("#sample").offsetHeight));$(`[data-t=${S.tab}]`).scrollIntoView({inline:"center",block:"nearest"})}
+  if(e.target.id==="more"){S.show+=60;$("#gl").innerHTML=glist()}});
+document.addEventListener("change",e=>{const k=e.target.dataset.s;if(!k)return;S[k]=e.target.value;if(S.tab==="games"){S.show=40;$("#gl").innerHTML=glist()}else draw()});
+document.addEventListener("input",e=>{if(e.target.id==="q"){S.q=e.target.value;S.show=40;$("#gl").innerHTML=glist()}});
+for(const ev of["pointermove","pointerdown"])document.addEventListener(ev,e=>{const s=e.target.closest?.("svg[data-c]");if(!s)return;
+  const i=s.dataset.c,c=charts[i],b=s.getBoundingClientRect(),px=(e.clientX-b.left)/b.width*c.W,N=c.all.length;
+  let k=0;for(let j=1;j<N;j++)if(Math.abs(c.X(j)-px)<Math.abs(c.X(k)-px))k=j;
+  const x=s.querySelector(".x");x.setAttribute("visibility","visible");const l=x.querySelector("line"),o=x.querySelector("circle");
+  l.setAttribute("x1",c.X(k));l.setAttribute("x2",c.X(k));o.setAttribute("cx",c.X(k));o.setAttribute("cy",c.Y(c.all[k]));
+  const f=k-c.e-1;$("#tip"+i).textContent=`${day(c.ds[k])}: ${n(c.all[k])}${f>=0?` forecast (${n(c.f.lo[f])} to ${n(c.f.hi[f])})`:" players"}`});
+fetch("data.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{D=d;d.games.forEach(g=>G[g.u]=g);
+  if(d.sample)$("#sample").innerHTML=`<div class="sample">SAMPLE DATA: made-up games and numbers</div>`;
+  const late=(Date.now()-new Date(d.updated))/36e5>12&&!d.sample;
+  $("#sub").innerHTML=`${d.tracked.toLocaleString("en")} games · ${d.sample?"sample":"updated "+ago(d.updated)} · collecting since ${day(d.since)}`+(late?`<div class="note">No new data for a while. Check the Actions tab on GitHub.</div>`:"")+d.warnings.map(w=>`<div class="note">${esc(w)}</div>`).join("");draw()})
+.catch(()=>{$("#sub").textContent="";main.innerHTML=`<div class="note"><b>No data yet</b><br>Run "Track Roblox" from the Actions tab on GitHub, then reload in about 8 minutes.</div>`});
+</script>
+</body>
+</html>
