@@ -1,0 +1,57 @@
+name: Track Roblox
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17,47 * * * *"
+permissions:
+  contents: write
+  issues: write
+  pages: write
+  id-token: write
+concurrency:
+  group: track
+  cancel-in-progress: false
+jobs:
+  track:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/checkout@v6
+      - name: Collect and analyze
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            python3 tracker.py --min-gap 50
+          else
+            python3 tracker.py
+          fi
+      - name: Save data
+        id: save
+        run: |
+          git config user.name "niche-finder"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A data
+          if git diff --cached --quiet; then
+            echo "changed=no" >> "$GITHUB_OUTPUT"
+          else
+            git commit -qm "Snapshot $(date -u +'%Y-%m-%d %H:%M')"
+            git pull -q --rebase && git push -q
+            echo "changed=yes" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Post breakout alerts
+        if: steps.save.outputs.changed == 'yes'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -f alerts.md ] || exit 0
+          n=$(gh issue list --state open --search "Breakout alerts in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$n" ]; then gh issue comment "$n" --body-file alerts.md
+          else gh issue create --title "Breakout alerts" --body-file alerts.md; fi
+      - uses: actions/upload-pages-artifact@v5
+        if: steps.save.outputs.changed == 'yes'
+        with:
+          path: docs
+      - uses: actions/deploy-pages@v5
+        if: steps.save.outputs.changed == 'yes'
