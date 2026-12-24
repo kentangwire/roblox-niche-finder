@@ -3,6 +3,7 @@
 
   python tracker.py            collect one snapshot, then rebuild docs/data.json
   python tracker.py analyze    rebuild docs/data.json from saved snapshots only
+  python tracker.py report     print a plain-text brief of the latest results
   python tracker.py --min-gap 50   skip if the last snapshot is under 50 minutes old
 
 Needs only Python 3.9+. No installs, no login, no API key.
@@ -21,6 +22,8 @@ SEARCHES_PER_RUN = 2      # Roblox allows about one search a minute
 SNAP_DAYS = 16            # hourly detail kept; older days are saved as daily averages
 SURGE_MIN_CCU, SURGE_GROWTH = 300, 0.60      # alert: 300+ players and 60% above normal
 NEW_MIN_CCU, NEW_MAX_AGE = 3000, 30          # alert: 3,000+ players within 30 days of creation
+EARN_MIN_CCU = 1000       # games this big are compared when asking which niches earn
+EARN_NEW_DAYS = 180       # "new earner" on the money tab
 FRESH_DAYS = 120          # "new game" when scoring niches
 # ---------------------------------------------
 
@@ -132,7 +135,7 @@ def load_snap(p):
         for r in csv.DictReader(f):
             out[r["uid"]] = {"ccu": num(r["ccu"]) or 0, "visits": num(r["visits"]), "fav": num(r["fav"]),
                              "up": num(r["up"]), "down": num(r["down"]),
-                             "charts": [c for c in r["charts"].split("|") if c], "ad": r["ad"] == "1"}
+                             "charts": dict((c.split(":") + ["0"])[:2] for c in r["charts"].split("|") if c), "ad": r["ad"] == "1"}
     return out
 
 
@@ -142,7 +145,7 @@ def collect():
     meta, sid = load_json("games.json", {}), str(uuid.uuid4())
     rows, dead = {}, set()
 
-    def seen(g, chart=None):
+    def seen(g, chart=None, pos=0):
         uid = str(g.get("universeId") or "")
         if not uid.isdigit() or uid == "0":
             return None
@@ -150,8 +153,8 @@ def collect():
                                   "up": g.get("totalUpVotes"), "down": g.get("totalDownVotes")})
         r["ccu"] = max(r["ccu"], g.get("playerCount") or 0)
         r["ad"] = r["ad"] or bool(g.get("isSponsored"))
-        if chart and chart not in r["charts"]:
-            r["charts"].append(chart)
+        if chart and not any(c.split(":")[0] == chart for c in r["charts"]):
+            r["charts"].append(f"{chart}:{pos}")
         m = meta.setdefault(uid, {"first": ts})
         m["last"] = ts
         m.setdefault("n", g.get("name") or "?")
@@ -173,8 +176,8 @@ def collect():
         res = get(f"{API}/explore-api/v1/get-sort-content?{q(sortId=s, **common)}", 1.3, quiet=True)
         games = (res or {}).get("games") or []
         ok += bool(games)
-        for g in games:
-            seen(g, s)
+        for i, g in enumerate(games, 1):
+            seen(g, s, i)
     charted = set(rows)
     print(f"Charts: {ok} lists, {len(charted)} different games")
     if not charted:
@@ -475,7 +478,8 @@ def analyze():
                     "vl": round(r["visits"] / max(age, 1)) if r["visits"] and age is not None else None,
                     "like": round(r["up"] / votes, 3) if r["up"] is not None and votes >= 50 else None,
                     "fav": round(1000 * r["fav"] / r["visits"], 1) if r["fav"] is not None and (r["visits"] or 0) >= 1000 else None,
-                    "d1": growth(u, d1), "d7": growth(u, d7), "sess": sess, "ad": r["ad"], "ch": r["charts"]}
+                    "d1": growth(u, d1), "d7": growth(u, d7), "sess": sess, "ad": r["ad"], "ch": list(r["charts"]),
+                    "earn": int(r["charts"]["top-earning"]) if "top-earning" in r["charts"] else None}
         for k in ("d1", "d7"):
             if games[u][k] is not None:
                 games[u][k] = round(games[u][k], 3)
@@ -492,6 +496,9 @@ def analyze():
             gain = g["ccu"] - snaps[d1][u]["ccu"] if g["d1"] is not None else None
             alerts.append({"u": u, "why": why, "gain": gain})
     alerts.sort(key=lambda a: -(a["gain"] if a["gain"] is not None else games[a["u"]]["ccu"] / 4))
+
+    money = money_view(games)
+    record = track_record(alerts, games, t)
 
     # niches
     tags = {u: niches_of(m) for u, m in meta.items()}
@@ -585,13 +592,14 @@ def analyze():
                          "newn": sum(1 for u in us if games[u]["age"] is not None and games[u]["age"] <= FRESH_DAYS)})
     watch = [u for u in status.get("watch", []) if u in games]
     show = set(sorted(games, key=lambda u: -games[u]["ccu"])[:600]) | set(watch) | {a["u"] for a in alerts}
+    show |= {u for k in ("new", "small") for u in money[k]} | {u for n in money["niches"] for u in n["ex"]}
     show |= {u for n in niches for u in n["ex"]} | {u for s in searches for u in s["games"]}
     out = {"updated": t.isoformat(), "snaps": len(files), "since": min(list(nd) + [times[0].date().isoformat()]),
            "gooddays": len(good), "tracked": len(cur), "warnings": status.get("warnings", []),
            "has24h": d1 is not None, "has7d": d7 is not None, "momspan": span,
            "games": sorted((games[u] for u in show), key=lambda g: -g["ccu"]), "alerts": alerts[:60],
            "niches": [n for n in niches if n["k"] != "theme"] + [n for n in niches if n["k"] == "theme"][:120],
-           "forecasts": fc, "searches": searches, "watch": watch,
+           "forecasts": fc, "money": money, "record": record, "searches": searches, "watch": watch,
            "sparks": {u: spark(u) for u in set(watch) | {a["u"] for a in alerts[:60]}},
            "rules": {"surge": [SURGE_MIN_CCU, SURGE_GROWTH], "new": [NEW_MIN_CCU, NEW_MAX_AGE], "fresh": FRESH_DAYS, "topn": TOP_N}}
     if "--sample" in sys.argv:
@@ -600,6 +608,91 @@ def analyze():
     (ROOT / "docs/data.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), "utf-8")
     write_alerts(alerts, games, first_run=not (DATA / "alerted.json").exists())
     print(f"Dashboard data rebuilt: {len(niches)} niches, {len(alerts)} breakouts, {len(fc)} forecasts")
+
+
+def money_view(games):
+    """Who is on Roblox's Top Earning chart, and which niches get there most often.
+    Roblox publishes the chart but no amounts, so nothing here is a revenue figure."""
+    earners = {u for u, g in games.items() if g["earn"] is not None}
+    pool = [u for u, g in games.items() if g["ccu"] >= EARN_MIN_CCU]
+    if not earners or not pool:
+        return {"on": 0, "pool": 0, "base": 0, "niches": [], "new": [], "small": []}
+    base = sum(u in earners for u in pool) / len(pool)
+    by = defaultdict(list)
+    for u in pool:
+        by[games[u]["g2"] or games[u]["g1"] or "Unlabelled"].append(u)
+    out = []
+    for name, us in by.items():
+        hit = sorted((u for u in us if u in earners), key=lambda u: games[u]["ccu"])
+        if len(us) < 4 or not hit or name == "Unlabelled":
+            continue
+        out.append({"n": name, "hit": len(hit), "of": len(us), "rate": round(len(hit) / len(us), 3),
+                    # pulled toward the average so 1 out of 4 doesn't beat 8 out of 20
+                    "adj": round((len(hit) + 6 * base) / (len(us) + 6), 3),
+                    "newn": sum(1 for u in hit if games[u]["age"] is not None and games[u]["age"] <= EARN_NEW_DAYS),
+                    "low": games[hit[0]]["ccu"], "ex": hit[:6]})
+    out.sort(key=lambda n: -n["adj"])
+    size = lambda u: games[u]["ccu"]
+    return {"on": len(earners), "pool": len(pool), "base": round(base, 3), "niches": out,
+            "new": sorted((u for u in earners if games[u]["age"] is not None and games[u]["age"] <= EARN_NEW_DAYS), key=lambda u: games[u]["age"]),
+            "small": sorted(earners, key=size)[:20]}
+
+
+def track_record(alerts, games, t):
+    """Log every breakout the first time it is flagged, then grade it a week later."""
+    calls = load_json("calls.json", {})
+    for a in alerts:
+        g = games[a["u"]]
+        calls.setdefault(a["u"], {"t": t.isoformat(), "ccu": g["ccu"], "why": a["why"][0], "n": g["n"]})
+    for u, c in calls.items():
+        age = (t - datetime.fromisoformat(c["t"])).total_seconds() / 86400
+        if "after" in c or age < 6.98:
+            continue
+        if u in games:
+            c["after"] = games[u]["ccu"]      # same weekday and hour, or close to it
+        elif age > 9:
+            c["after"] = 0
+    save_json("calls.json", calls)
+    res = {}
+    for why in ("surge", "new"):
+        done = [c for c in calls.values() if c["why"] == why and "after" in c]
+        res[why] = {"open": sum(1 for c in calls.values() if c["why"] == why and "after" not in c), "done": len(done),
+                    "grew": sum(c["after"] > c["ccu"] * 1.1 for c in done), "fell": sum(c["after"] < c["ccu"] * .5 for c in done)}
+    return res
+
+
+def report():
+    d = json.loads((ROOT / "docs/data.json").read_text("utf-8"))
+    G, m = {g["u"]: g for g in d["games"]}, d["money"]
+    pct = lambda v: "n/a" if v is None else f"{v:+.0%}"
+    def line(u):
+        g = G[u]
+        return (f"  {g['n']} | {g['g2'] or g['g1']} | {g['ccu']:,} playing | 24h {pct(g['d1'])} | 7d {pct(g['d7'])} | "
+                f"{g['age']} days old | likes {pct(g['like']).strip('+')} | visit {g['sess'] or 'n/a'} min | "
+                f"{'EARNER' if g['earn'] is not None else 'not on earning chart'} | by {g['c']} | roblox.com/games/{g['p']}")
+    print(f"UPDATED {d['updated']} | snapshots {d['snaps']} | full days {d['gooddays']} | since {d['since']} | games {d['tracked']}")
+    print("WARNINGS", d["warnings"] or "none")
+    print("TRACK RECORD (flagged games, checked 7 days later):", json.dumps(d["record"]))
+    print(f"\nNICHES THAT EARN ({m['on']} games on Top Earning; average {m['base']:.0%} of games with {EARN_MIN_CCU:,}+ players)")
+    for n in m["niches"][:20]:
+        print(f"  {n['n']}: {n['hit']} of {n['of']} earn, {n['newn']} of them new, smallest earner {n['low']:,} playing")
+    for title, us in (("NEW GAMES ALREADY EARNING", m["new"][:30]), ("EARNING WITH FEWEST PLAYERS", m["small"]),
+                      ("BREAKOUTS", [a["u"] for a in d["alerts"][:25]]), ("WATCHLIST", d["watch"])):
+        print("\n" + title)
+        for u in us:
+            print(line(u))
+    print("\nNICHE SCORES")
+    for kind, k in (("genre", 10), ("subgenre", 20), ("theme", 25)):
+        for n in [n for n in d["niches"] if n["k"] == kind][:k]:
+            print(f"  {kind} {n['n']}: score {n['score']}, {n['games']} games, {n['ccu']:,} playing, typical {n['med']:,}, "
+                  f"leader {n['top']:.0%}, share growth {pct(n['mom'])}")
+    print("\nFORECASTS (only those with a direction)")
+    for f in d["forecasts"]:
+        if f["call"] != "unclear":
+            print(f"  {f['k']} {f['n']}: {f['call']} {f['change']:+.0%}, usually off by {f['err']:.0%}{', EARLY DATA' if f['early'] else ''}")
+    print("\nSEARCHES")
+    for q_ in d["searches"]:
+        print(f"  {q_['q']}: {q_['ccu']:,} playing, top: " + ", ".join(f"{G[u]['n']} ({G[u]['ccu']:,})" for u in q_["games"][:6]))
 
 
 def write_alerts(alerts, games, first_run):
@@ -629,7 +722,7 @@ def write_alerts(alerts, games, first_run):
 
 
 if __name__ == "__main__":
-    if "analyze" not in sys.argv:
+    if "analyze" not in sys.argv and "report" not in sys.argv:
         if "--min-gap" in sys.argv:
             gap, fs = float(sys.argv[sys.argv.index("--min-gap") + 1]), sorted(SNAPS.glob("*.csv.gz"))
             if fs and (now() - snap_time(fs[-1])).total_seconds() < gap * 60:
@@ -637,3 +730,5 @@ if __name__ == "__main__":
                 sys.exit(0)
         collect()
     analyze()
+    if "report" in sys.argv:
+        report()

@@ -30,12 +30,15 @@ Alerts are posted to an issue called "Breakout alerts". GitHub notifies you by e
 | 1 day | Surge alerts, visits per day, average visit length |
 | 2 days | Growth in niche scores |
 | 5 full days | First forecasts, weak |
+| 7 days | Track record of past breakouts |
 | 14 full days | Forecasts that know weekends from weekdays |
 
 ## How the numbers work
 
 - **Niche score (0-100):** the average of four rankings against niches of the same type: players in the typical game, how little the biggest game dominates, how many players are in games under 120 days old, and growth in share of players. Niches with under 8 games are pulled toward 50.
 - **Niche growth:** measured as a share of the 400 busiest games, so weekends and holidays, which lift everything, don't look like trends.
+- **Money tab:** uses Roblox's own Top Earning chart. It shows which games are on it, never how much they make.
+- **Track record:** every flagged game is checked again 7 days later, wins and losses both.
 - **Surge:** compared with the same time yesterday, minus the platform-wide change.
 - **Average visit:** estimated from average players and visits gained. It is not a Roblox figure.
 - **Forecast:** two methods are tested on your own past data, and the one that missed by less is used. "Usually off by" is that miss.
