@@ -66,7 +66,7 @@ const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const day=s=>new Date(s+"T12:00:00Z").toLocaleDateString("en",{month:"short",day:"numeric",timeZone:"UTC"});
 const ago=t=>{const m=Math.round((Date.now()-new Date(t))/6e4);return m<60?`${Math.max(m,0)} min ago`:m<2880?`${Math.round(m/60)} h ago`:`${Math.round(m/1440)} days ago`};
 let D,G={},S={tab:"niches",kind:"theme",nsort:"score",q:"",gsort:"ccu",genre:"",fresh:"",show:40};
-const TABS={niches:"Niches",breakouts:"Breakouts",forecast:"Forecast",games:"Top games",mine:"My ideas"};
+const TABS={niches:"Niches",money:"Money",breakouts:"Breakouts",forecast:"Forecast",games:"Top games",mine:"My ideas"};
 
 function opts(o,v){return Object.entries(o).map(([k,l])=>`<option value="${esc(k)}"${k===v?" selected":""}>${esc(l)}</option>`).join("")}
 function part(l,v,x){return `<div class="part"><span>${l}</span><span class="mut">${x}</span><div class="bar"><i style="width:${v}%"></i></div></div>`}
@@ -95,6 +95,7 @@ function breakouts(){
   const r=D.rules;
   return `<p class="lead mut">Surging: ${r.surge[0]}+ players and at least ${Math.round(r.surge[1]*100)}% above the same time yesterday, after removing the platform-wide rise or fall. New hit: ${r.new[0]}+ players within ${r.new[1]} days of creation.</p>
   ${D.has24h?"":`<div class="note">Surges need a full day of data. Until then you only see new hits.</div>`}
+  ${(()=>{const R=D.record||{},t=(k,l)=>{const x=R[k];return x&&x.done?`${l}: ${x.grew} of ${x.done} had grown a week later, ${x.fell} lost more than half.`:""},s=[t("surge","Surges"),t("new","New hits")].filter(Boolean).join(" ");return `<div class="note"><b>Track record</b><br>${s||"Every game flagged here is checked again a week later. No results yet."}</div>`})()}
   ${D.alerts.map(a=>{const g=G[a.u];return `<div class="card"><div class="r">${icon(g)}<div class="g"><div class="nm">${link(g)}</div><div class="mut">${esc(g.g2||g.g1)}${g.age!=null?" · "+age(g.age)+" old":""}</div></div><div class="num"><div class="big">${n(g.ccu)}</div>${chg(g.d1," 24h")}</div></div>
   <div>${a.why.map(w=>`<span class="tag">${w==="surge"?"Surging":"New hit"}</span>`).join("")}${g.ad?`<span class="tag">Running ads</span>`:""}</div>${spark(D.sparks[a.u])}</div>`}).join("")||`<div class="note">No breakouts right now.</div>`}`}
 
@@ -145,7 +146,17 @@ function mine(){
   ${D.searches.length?`<div class="list">${D.searches.map(s=>`<details class="row"><summary><div class="r"><div class="g"><div class="nm">${esc(s.q)}</div><div class="mut">${s.alive} of ${s.found} results have 10+ players${s.newn?` · ${s.newn} new`:""}</div></div><div class="num"><div class="big">${n(s.ccu)}</div><div class="mut">playing</div></div></div></summary><div class="in">${s.top!=null?`<p class="mut">The biggest game has ${pc(s.top)} of these players.</p>`:""}${s.games.map(u=>`<div class="ex">${link(G[u])}<span class="num">${n(G[u].ccu)}</span></div>`).join("")}</div></details>`).join("")}</div>`:`<div class="note">No searches yet.</div>`}
   <h2>Games you follow</h2>${D.watch.length?D.watch.map(u=>{const g=G[u];return `<div class="card"><div class="r" style="margin-bottom:12px">${icon(g)}<div class="g nm">${link(g)}</div></div>${kv(g)}${spark(D.sparks[u])}</div>`}).join(""):`<div class="note">Add your game's Roblox link to watch.txt on GitHub to follow it here.</div>`}`}
 
-const V={niches,breakouts,forecast,games,mine};
+function money(){
+  const m=D.money;if(!m||!m.on)return `<div class="note">Roblox's Top Earning chart wasn't available in the last update.</div>`;
+  const li=us=>`<div class="list">${us.filter(u=>G[u]).map(u=>grow(G[u])).join("")||`<div class="in" style="padding-top:14px">None right now.</div>`}</div>`;
+  return `<p class="lead mut">Built from Roblox's Top Earning chart (${m.on} games). Roblox doesn't publish amounts, so this shows who earns, not how much.</p>
+  <h2>Niches that earn</h2><p class="mut">How many games with 1,000+ players make the chart. Average: ${pc(m.base)}. Niches with few games rank lower because their numbers are shakier.</p>
+  <div class="list">${m.niches.slice(0,20).map(x=>`<details class="row"><summary><div class="r"><div class="g"><div class="nm">${esc(x.n)}</div><div class="mut">${x.hit} of ${x.of} games earn${x.newn?` · ${x.newn} new`:""}</div></div><div class="num"><div class="big">${pc(x.rate)}</div></div></div><div class="bar"><i style="width:${x.rate*100}%"></i></div></summary>
+  <div class="in"><p class="mut">Smallest earners first.${x.of<8?" Few games, so treat this as a hint.":""}</p>${x.ex.filter(u=>G[u]).map(u=>`<div class="ex">${link(G[u])}<span class="num">${n(G[u].ccu)}</span></div>`).join("")}</div></details>`).join("")}</div>
+  <h2>New games already earning</h2><p class="mut">Under 6 months old, newest first.</p>${li(m.new.slice(0,20))}
+  <h2>Earning with few players</h2><p class="mut">Smallest crowds on the chart. These players spend a lot each, often in older games with loyal fans.</p>${li(m.small)}`}
+
+const V={niches,money,breakouts,forecast,games,mine};
 function draw(){
   $("#nav").innerHTML=Object.entries(TABS).map(([k,l])=>`<button role="tab" data-t="${k}" aria-selected="${k===S.tab}">${l}${k==="breakouts"&&D.alerts.length?" "+D.alerts.length:""}</button>`).join("");
   main.innerHTML=V[S.tab]()}
