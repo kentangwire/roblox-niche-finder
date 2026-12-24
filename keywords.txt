@@ -1,0 +1,6 @@
+# Searches to size up, one per line. Two are refreshed each hour, in turn.
+anime music quiz
+anime quiz
+music quiz
+guess the song
+guess the anime
