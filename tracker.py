@@ -20,7 +20,7 @@ TOP_N = 400               # niche trends use the 400 busiest games each hour
 SEARCHES_PER_RUN = 2      # Roblox allows about one search a minute
 SNAP_DAYS = 16            # hourly detail kept; older days are saved as daily averages
 SURGE_MIN_CCU, SURGE_GROWTH = 300, 0.60      # alert: 300+ players and 60% above normal
-NEW_MIN_CCU, NEW_MAX_AGE = 500, 30           # alert: 500+ players within 30 days of creation
+NEW_MIN_CCU, NEW_MAX_AGE = 3000, 30          # alert: 3,000+ players within 30 days of creation
 FRESH_DAYS = 120          # "new game" when scoring niches
 # ---------------------------------------------
 
@@ -282,15 +282,19 @@ def collect():
 STOP = set("""the a an of and or in on to for with your you my me is it be new update updated upd game games
 roblox vs at by from the all up out free codes code beta alpha test testing release early access official
 v2 v3 v4 2 3 ii x n s t ft no not get got do can this that our we are big super ultimate best only day part
-chapter season event 2024 2025 2026 2027""".split())
+chapter season event dont but them they per every down make untitled hub
+how what who why when where will just more some thing something youre im its his her he she was are has have
+christmas xmas halloween 2024 2025 2026 2027""".split())
+
+SOLO = {"one", "two", "real", "life", "million"}   # fine in a phrase ("one block"), empty alone
 
 
 def words(title):
     """Theme words and two-word phrases in a title, ignoring [UPDATE]-style tags."""
     t = re.sub(r"\[[^\]]*\]|\([^)]*\)|【[^】]*】", " ", title.lower()).replace("'", "").replace("’", "")
-    toks = [w[:-1] if len(w) > 4 and w.endswith("s") and not w.endswith("ss") else w
+    toks = [w[:-1] if len(w) > 4 and w.endswith("s") and not w.endswith(("ss", "us", "is")) else w
             for w in re.findall(r"[^\W\d_]+", t)]
-    one = {w for w in toks if len(w) > 2 and w not in STOP}
+    one = {w for w in toks if len(w) > 2 and w not in STOP and w not in SOLO}
     two = {f"{a} {b}" for a, b in zip(toks, toks[1:]) if a not in STOP and b not in STOP and min(len(a), len(b)) > 1}
     return one | two
 
